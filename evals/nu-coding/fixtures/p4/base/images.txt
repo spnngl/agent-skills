@@ -1,0 +1,4 @@
+# Images to mirror, one per line
+
+docker.io/library/nginx:1.27
+quay.io/prometheus/node-exporter:v1.8.2
