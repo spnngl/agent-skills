@@ -1,0 +1,5 @@
+{"time":"2026-12-01T10:00:00Z","level":"info","service":"worker","message":"job started"}
+{"time":"2026-12-01T10:00:05Z","level":"error","service":"worker","message":"database timeout"}
+{"time":"2026-12-01T10:00:06Z","level":"info","service":"worker","message":"job finished"}
+
+{"time":"2026-12-01T10:00:07Z","level":"error","service":"worker","message":"disk full"}
