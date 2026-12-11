@@ -1,0 +1,61 @@
+# Checks the nu-coding skill's own scripts: they parse, pass nu-lint with the
+# skill's configuration, and the test runner passes its own tests.
+# The evaluation fixtures under evals/nu-coding/fixtures are left out on
+# purpose: p3 and p4 hold scripts that are broken for the agent to fix or
+# review.
+name: nu-coding
+
+on:
+  pull_request:
+    paths:
+      - skills/nushell/nu-coding/**
+      - evals/nu-coding/**
+      - .github/workflows/nu-coding.yml
+  push:
+    branches: [main]
+    paths:
+      - skills/nushell/nu-coding/**
+      - evals/nu-coding/**
+      - .github/workflows/nu-coding.yml
+
+permissions:
+  contents: read
+
+env:
+  NU_VERSION: 0.117.0
+  NU_LINT_VERSION: 1.9.2
+  SKILL: skills/nushell/nu-coding
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+        with:
+          version: ${{ env.NU_VERSION }}
+
+      - name: Cache nu-lint
+        id: nu-lint-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/nu-lint
+          key: nu-lint-${{ runner.os }}-${{ env.NU_LINT_VERSION }}
+
+      - name: Install nu-lint
+        if: steps.nu-lint-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked nu-lint --version "$NU_LINT_VERSION"
+
+      - name: Parse
+        run: nu "$SKILL/scripts/check.nu" parse "$SKILL"/scripts/*.nu evals/nu-coding/setup.nu
+
+      # nu-lint exits 1 on errors only, so fail on warnings here; hints pass.
+      - name: Lint
+        run: |
+          report=$(nu-lint --config "$SKILL/assets/nu-lint.toml" --format compact "$SKILL"/scripts/*.nu evals/nu-coding/setup.nu)
+          printf '%s\n' "$report"
+          ! grep -q ': warning(' <<<"$report"
+
+      - name: Test
+        run: nu "$SKILL/scripts/check.nu" test "$SKILL/scripts/check.test.nu"
