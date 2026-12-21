@@ -127,6 +127,7 @@ class TestPackageSkillSecurity(TestCase):
             result = package_skill(str(skill_dir), str(out_dir))
 
         self.assertIsNone(result)
+        self.assertEqual(list(out_dir.iterdir()), [])
 
     def test_allows_nested_regular_files(self):
         skill_dir = self.create_skill("nested-skill")
