@@ -10,7 +10,9 @@ Example:
     python utils/package_skill.py skills/public/my-skill ./dist
 """
 
+import os
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -74,9 +76,22 @@ def package_skill(skill_path, output_dir=None):
 
     EXCLUDED_DIRS = {".git", ".svn", ".hg", "__pycache__", "node_modules"}
 
-    # Create the .skill file (zip format)
+    # Create the .skill file (zip format) atomically so a failed run never
+    # leaves a partial archive behind or overwrites an existing one.
+    tmp_path = None
     try:
-        with zipfile.ZipFile(skill_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
+        with tempfile.NamedTemporaryFile(
+            dir=output_path,
+            prefix=f".{skill_name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp_file:
+            tmp_path = Path(tmp_file.name)
+
+        target_resolved = skill_filename.resolve()
+        tmp_resolved = tmp_path.resolve()
+
+        with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zipf:
             # Walk in a deterministic order. Sort by the archive-relative POSIX
             # entry name (not Path object order, which is filesystem/OS-flavour
             # dependent) so written .skill entries are byte-stable everywhere.
@@ -99,7 +114,7 @@ def package_skill(skill_path, output_dir=None):
                         print(f"[ERROR] File escapes skill root: {file_path}")
                         return None
                     # If output lives under skill_path, avoid writing archive into itself.
-                    if resolved_file == skill_filename.resolve():
+                    if resolved_file in {target_resolved, tmp_resolved}:
                         print(f"[WARN] Skipping output archive: {file_path}")
                         continue
 
@@ -108,12 +123,17 @@ def package_skill(skill_path, output_dir=None):
                     zipf.write(file_path, arcname)
                     print(f"  Added: {arcname}")
 
+        os.replace(tmp_path, skill_filename)
+        tmp_path = None
         print(f"\n[OK] Successfully packaged skill to: {skill_filename}")
         return skill_filename
 
     except Exception as e:
         print(f"[ERROR] Error creating .skill file: {e}")
         return None
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
 
 
 def main():
