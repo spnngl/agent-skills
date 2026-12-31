@@ -1,0 +1,17 @@
+2026-03-12T02:00:11Z INFO  purge     deleted=35120 checkpoint busy=1 frames=51240 copied=1902
+2026-03-12T02:00:11Z INFO  purge     size data/jobs.db 18264064
+2026-03-12T02:00:11Z INFO  purge     size data/jobs.db-wal 211108832
+2026-03-12T09:14:31Z ERROR worker[2] run_next: database is locked after 0.00s
+2026-03-12T09:14:52Z ERROR enqueue   enqueue: database is locked after 5.03s
+2026-03-12T09:15:07Z ERROR worker[1] run_next: database is locked after 0.00s
+2026-03-12T17:41:20Z ERROR enqueue   enqueue: database is locked after 5.02s
+2026-03-13T02:00:09Z INFO  purge     deleted=0 checkpoint busy=1 frames=98377 copied=1902
+2026-03-13T02:00:09Z INFO  purge     size data/jobs.db 18264064
+2026-03-13T02:00:09Z INFO  purge     size data/jobs.db-wal 405313272
+2026-03-13T11:02:45Z ERROR worker[3] run_next: database is locked after 0.00s
+2026-03-13T11:02:58Z ERROR enqueue   enqueue: database is locked after 5.03s
+2026-03-14T02:00:10Z INFO  purge     deleted=880 checkpoint busy=1 frames=147015 copied=1902
+2026-03-14T02:00:10Z INFO  purge     size data/jobs.db 18264064
+2026-03-14T02:00:10Z INFO  purge     size data/jobs.db-wal 605701832
+2026-03-14T06:30:02Z INFO  host      reboot, all services started
+2026-03-14T07:12:40Z ERROR worker[1] run_next: database is locked after 0.00s
