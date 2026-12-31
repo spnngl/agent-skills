@@ -2,6 +2,8 @@
 
 A/B check for `skills/database/sqlite-expert`: run the same five tasks with the current skill and the changed one, or with no skill for a baseline, and grade both against a fixed rubric. It lives outside `skills/` so it is not installed with the skill.
 
+The skill is not written: without it, the model already passes almost every item (see [Results](#results)). Run the baseline again for another model before writing one.
+
 | File | Holds |
 | --- | --- |
 | [`prompts.md`](prompts.md) | the preamble, the five tasks, and the ten prompts that test when the skill loads |
@@ -28,4 +30,6 @@ After a new version of SQLite or Diesel, run the proofs again: a fact in the rub
 
 ## Results
 
-None yet.
+| Date | Old | New | Notes |
+| --- | --- | --- | --- |
+| 2026-12-31 | 50/53 (no skill) | - | Baseline: `claude-opus-5-6`, medium effort, two runs, graded by hand, not blind. Both runs fail p2.7 (the index left unused is neither dropped nor mentioned), p3.8 (no foreign key check stops the upgrade: a database with an orphan task opened without an error), and p5.7 (`VACUUM` is dismissed without its cost). p4 is 9/9 when the function name counts as the location; read literally, items 1 to 6 ask for a line, which the second run never gives, and the total is 44/53. |
